@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Staff Attendance</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Attendance">
+    <link id="manifest-link" rel="manifest" href="">
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Include Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            color: #111827;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        .input-field:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        .label-text {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #4f46e5;
+            width: 20px;
+            height: 20px;
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #messageBox {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            display: none;
+            min-width: 300px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="rounded-lg p-4 flex items-center justify-between">
+        <div class="flex items-center">
+            <i id="msgIcon" class="fas mr-3 text-lg"></i>
+            <span id="msgText" class="font-medium text-sm"></span>
+        </div>
+        <button onclick="hideMessage()" class="ml-4 text-gray-500 hover:text-gray-700 focus:outline-none">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Screen 1: Registration Form -->
+    <div id="registrationScreen" class="screen w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-indigo-600 p-6 text-white text-center flex flex-col items-center">
+            <img src="https://gacbayad.edu.in/asset/css/images/icon/logo_2026.png" alt="College Logo" class="w-20 h-20 mb-3 rounded-full border-2 border-white shadow-sm object-cover bg-white">
+            
+            <h1 class="text-2xl font-bold">Staff Attendance</h1>
+            <p class="text-indigo-100 text-sm mt-1">Please register your details once to get started.</p>
+        </div>
+        
+        <form id="regForm" class="p-6 space-y-5">
+            <div>
+                <label for="regName" class="label-text">Full Name</label>
+                <select id="regName" required class="input-field cursor-pointer">
+                    <option value="" disabled selected>Select your name</option>
+                     <option value="Dr. Hasmukh Patel">Dr. Hasmukh Patel</option>
+                    <option value="Dr. Anand Acharya">Dr. Anand Acharya</option>
+                    <option value="Dr. Suresh Sudiya">Dr. Suresh Sudiya</option>
+                    <option value="Dr. G. Z. Chavda">Dr. G. Z. Chavda</option>
+                    <option value="Dr. Pankaj Patel">Dr. Pankaj Patel</option>
+                    <option value="Dr. A. R. Tirgar">Dr. A. R. Tirgar</option>
+                    <option value="Dr. Abhijit Kumawat">Dr. Abhijit Kumawat</option>
+                    <option value="Dr. Gargi Tiwari">Dr. Gargi Tiwari</option>
+                    <option value="Dr. Parvin Makrani">Dr. Parvin Makrani</option>
+                    <option value="Dr. B. B. Zala">Dr. B. B. Zala</option>
+                    <option value="Dr. Ushaben Makwana">Dr. Ushaben Makwana</option>
+                    <option value="Mr. Jay Patel">Mr. Jay Patel</option>
+                    <option value="Mr. Ajay Ninama">Mr. Ajay Ninama</option>
+                    <option value="Mr. Praful Pandya">Mr. Praful Pandya</option>
+                    <option value="Mr. Yagnik Patel">Mr. Yagnik Patel</option>
+                    <option value="Alpeshgiri Goswami">Alpeshgiri Goswami</option>
+                    <option value="Bharat Vaghela">Bharat Vaghela</option>
+                    <option value="Dr. Devangi Rajan">Dr. Devangi Rajan</option>
+                    <option value="Kiran Patel">Kiran Patel</option>
+                    <option value="Nita Brahmbhatt">Nita Brahmbhatt</option>
+                    <option value="Pankaj Patel">Pankaj Patel</option>
+                    <option value="Pankaj Makwana">Pankaj Makwana</option>
+                    <option value="Parul Prajapati">Parul Prajapati</option>
+                    <option value="Mayuribahen Patel">Mayuribahen Patel</option>
+                    <option value="Ravindrasinh Solanki">Ravindrasinh Solanki</option>
+                    <option value="Natarvarbhai Gamar">Natarvarbhai Gamar</option>
+                    <option value="Rameshbhai Gamar">Rameshbhai Gamar</option>
+                    <option value="Rina Raval">Rina Raval</option>
+                    <option value="Ranjitsinh Rathod">Ranjitsinh Rathod</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="regDesignation" class="label-text">Designation</label>
+                <select id="regDesignation" required class="input-field cursor-pointer">
+                    <option value="" disabled selected>Select designation</option>
+                    <option value="Assistant Professor">Assistant Professor</option>
+                    <option value="Associate Professor">Associate Professor</option>
+                    <option value="Head Clerk">Head Clerk</option>
+                    <option value="Senior Clerk">Senior Clerk</option>
+                    <option value="Junior Clerk">Junior Clerk</option>
+                    <option value="Librarian">Librarian</option>
+                    <option value="PTI">PTI</option>
+                    <option value="Principal">Principal</option>
+                    <option value="Visiting Faculty">Visiting Faculty</option>
+                    <option value="Contractual Faculty">Contractual Faculty</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="regMobile" class="label-text">Mobile Number</label>
+                <input type="tel" id="regMobile" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="input-field">
+            </div>
+            
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg shadow-md transition-colors duration-200 mt-4 focus:ring-4 focus:ring-indigo-300">
+                Save & Continue
+            </button>
+            <p class="text-xs text-center text-gray-500 mt-2">Data is stored locally on this device only.</p>
+        </form>
+    </div>
+
+    <!-- Screen 2: Attendance Form -->
+    <div id="attendanceScreen" class="screen w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-indigo-600 p-6 text-white text-center flex flex-col items-center relative">
+            <button onclick="resetApp()" class="absolute top-4 right-4 text-indigo-200 hover:text-white transition-colors" title="Reset App">
+                <i class="fas fa-cog"></i>
+            </button>
+            
+            <!-- Replace the src URL below with a direct link to your actual college logo -->
+            <img src="https://gacbayad.edu.in/asset/css/images/icon/logo_2026.png" alt="College Logo" class="w-20 h-20 mb-3 rounded-full border-2 border-white shadow-sm object-cover bg-white">
+            
+            <h1 class="text-2xl font-bold">Staff Attendance</h1>  
+            <div id="liveClock" class="text-3xl font-mono mt-2 font-bold tracking-wider">00:00:00</div>
+            <div id="liveDate" class="text-indigo-100 text-sm mt-1">Loading date...</div>
+        </div>
+        
+        <form id="attendanceForm" class="p-6 space-y-4">
+            <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+                <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+                    <span class="text-gray-500 text-sm">Name:</span>
+                    <span id="display-name" class="font-semibold text-gray-800 text-sm text-right"></span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-200 pb-2">
+                    <span class="text-gray-500 text-sm">Role:</span>
+                    <span id="display-designation" class="font-semibold text-gray-800 text-sm text-right"></span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-500 text-sm">Mobile:</span>
+                    <span id="display-mobile" class="font-semibold text-gray-800 text-sm text-right"></span>
+                </div>
+            </div>
+
+            <!-- Location Status Area -->
+            <div id="locationStatusArea" class="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start">
+                <i class="fas fa-map-marker-alt text-blue-500 mt-1 mr-3"></i>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-blue-800">Location Status</p>
+                    <p id="locationText" class="text-xs text-blue-600 mt-1">Waiting for location permission...</p>
+                </div>
+                <button type="button" onclick="getLocation()" class="text-blue-600 hover:text-blue-800 p-1 focus:outline-none">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+            
+            <div class="flex space-x-3 pt-2">
+                <button type="button" id="btnIn" onclick="submitAttendance('IN')" disabled class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition-colors duration-200 opacity-50 cursor-not-allowed flex justify-center items-center text-sm">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Mark IN
+                </button>
+                <button type="button" id="btnOut" onclick="submitAttendance('OUT')" disabled class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition-colors duration-200 opacity-50 cursor-not-allowed flex justify-center items-center text-sm">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Mark OUT
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // =========================================================================
+        // APP CONFIGURATION (EDIT THESE VALUES)
+        // =========================================================================
+        
+        // 1. Google Apps Script Web App URL
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwB9UcQDYe80R_hnifW_UsHOzkMrJTlTkqyt_ZzOicyDcza3KttSzgf4XgKNkzTpGEX2Q/exec"; 
+        
+        // 2. Geo-Fencing Configuration
+        const ENABLE_GEOFENCING = true;  // Set to false to allow marking attendance from anywhere
+        const CAMPUS_LAT = 23.2484261;    // Real college center Latitude
+        const CAMPUS_LNG = 73.2229321;    // Real college center Longitude
+        const ALLOWED_RADIUS = 150;      // Allowed distance in meters from the center
+
+        // =========================================================================
+        
+        let userData = {};
+        let currentLocation = null;
+        let clockInterval;
+
+        const regScreen = document.getElementById('registrationScreen');
+        const attScreen = document.getElementById('attendanceScreen');
+        const locationText = document.getElementById('locationText');
+        const btnIn = document.getElementById('btnIn');
+        const btnOut = document.getElementById('btnOut');
+
+        // Setup PWA Manifest dynamically to keep it in a single file
+        function setupPWA() {
+            const manifest = {
+                "name": "Staff Attendance Portal",
+                "short_name": "Attendance",
+                "start_url": ".",
+                "display": "standalone",
+                "background_color": "#f3f4f6",
+                "theme_color": "#4f46e5",
+                "icons": [{
+                    "src": "https://placehold.co/192x192/4f46e5/ffffff?text=Icon",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }, {
+                    "src": "https://placehold.co/512x512/4f46e5/ffffff?text=Icon",
+                    "sizes": "512x512",
+                    "type": "image/png"
+                }]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+
+            // Note: Service Worker registration using Blob URLs is blocked by modern browsers.
+            // If hosting on a real server, create a separate 'sw.js' file instead.
+        }
+
+        window.onload = () => {
+            setupPWA();
+            checkRegistration();
+            startClock();
+        };
+
+        // --- STREAMING_CHUNK:Implementing UI helper functions... ---
+        function showMessage(text, type = 'info') {
+            const msgBox = document.getElementById('messageBox');
+            const msgIcon = document.getElementById('msgIcon');
+            document.getElementById('msgText').innerText = text;
+            
+            msgBox.className = 'rounded-lg p-3 flex items-center justify-between fade-in';
+            
+            if (type === 'success') {
+                msgBox.classList.add('bg-green-100', 'text-green-800', 'border', 'border-green-300');
+                msgIcon.className = 'fas fa-check-circle mr-3 text-lg text-green-600';
+            } else if (type === 'error') {
+                msgBox.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-300');
+                msgIcon.className = 'fas fa-exclamation-circle mr-3 text-lg text-red-600';
+            } else {
+                msgBox.classList.add('bg-blue-100', 'text-blue-800', 'border', 'border-blue-300');
+                msgIcon.className = 'fas fa-info-circle mr-3 text-lg text-blue-600';
+            }
+
+            msgBox.style.display = 'flex';
+            setTimeout(hideMessage, 4000);
+        }
+
+        function hideMessage() {
+            document.getElementById('messageBox').style.display = 'none';
+        }
+
+        function startClock() {
+            const timeEl = document.getElementById('liveClock');
+            const dateEl = document.getElementById('liveDate');
+            
+            const updateTime = () => {
+                const now = new Date();
+                timeEl.innerText = now.toLocaleTimeString('en-US', { hour12: false });
+                
+                const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+                dateEl.innerText = now.toLocaleDateString('en-US', options);
+            };
+            
+            updateTime();
+            if(clockInterval) clearInterval(clockInterval);
+            clockInterval = setInterval(updateTime, 1000);
+        }
+
+        // --- STREAMING_CHUNK:Implementing registration flow... ---
+        function checkRegistration() {
+            const storedData = localStorage.getItem('staffDetails');
+            if (storedData) {
+                userData = JSON.parse(storedData);
+                showScreen('attendance');
+                populateAttendanceScreen();
+                getLocation();
+            } else {
+                showScreen('registration');
+            }
+        }
+
+        function showScreen(screenName) {
+            regScreen.classList.remove('active');
+            attScreen.classList.remove('active');
+            
+            if (screenName === 'registration') {
+                regScreen.classList.add('active');
+            } else if (screenName === 'attendance') {
+                attScreen.classList.add('active');
+            }
+        }
+
+        document.getElementById('regForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            userData = {
+                name: document.getElementById('regName').value,
+                designation: document.getElementById('regDesignation').value,
+                mobile: document.getElementById('regMobile').value
+            };
+            localStorage.setItem('staffDetails', JSON.stringify(userData));
+            showMessage("Registration successful!", "success");
+            showScreen('attendance');
+            populateAttendanceScreen();
+            getLocation();
+        });
+
+        function populateAttendanceScreen() {
+            document.getElementById('display-name').innerText = userData.name;
+            document.getElementById('display-designation').innerText = userData.designation;
+            document.getElementById('display-mobile').innerText = userData.mobile;
+        }
+
+        function resetApp() {
+            localStorage.removeItem('staffDetails');
+            showMessage("App has been reset.", "info");
+            checkRegistration();
+        }
+
+        // --- STREAMING_CHUNK:Implementing Geolocation and Geofencing... ---
+        function getLocation() {
+            locationText.innerHTML = '<span class="loader w-3 h-3 border-2 mr-1"></span> Fetching GPS...';
+            locationText.className = "text-xs text-blue-600 mt-1 flex items-center";
+            setButtonsState(false);
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(positionSuccess, positionError, {
+                    enableHighAccuracy: true, timeout: 10000, maximumAge: 0
+                });
+            } else {
+                locationText.innerText = "Geolocation not supported.";
+                locationText.className = "text-xs text-red-600 mt-1";
+            }
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3;
+            const φ1 = lat1 * Math.PI/180;
+            const φ2 = lat2 * Math.PI/180;
+            const Δφ = (lat2-lat1) * Math.PI/180;
+            const Δλ = (lon2-lon1) * Math.PI/180;
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+        }
+
+        function positionSuccess(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            currentLocation = { lat, lng };
+            
+            if (ENABLE_GEOFENCING) {
+                const distance = calculateDistance(lat, lng, CAMPUS_LAT, CAMPUS_LNG);
+                if (distance <= ALLOWED_RADIUS) {
+                    locationText.innerHTML = `Inside campus bounds (${Math.round(distance)}m).<br><span class="text-green-600 font-bold"><i class="fas fa-check-circle mr-1"></i> Ready to Check-In</span>`;
+                    locationText.className = "text-xs text-green-700 mt-1";
+                    setButtonsState(true);
+                } else {
+                    locationText.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> ${Math.round(distance)}m away from campus.<br><span class="text-gray-600 text-[10px]">Must be within ${ALLOWED_RADIUS}m to mark attendance.</span>`;
+                    locationText.className = "text-xs text-red-600 mt-1 font-medium";
+                    setButtonsState(false);
+                }
+            } else {
+                locationText.innerHTML = `Location acquired.<br><span class="text-green-600 font-bold"><i class="fas fa-check-circle mr-1"></i> Ready to Check-In</span>`;
+                locationText.className = "text-xs text-green-700 mt-1";
+                setButtonsState(true);
+            }
+        }
+
+        function positionError(error) {
+            locationText.innerText = "Location access denied or unavailable.";
+            locationText.className = "text-xs text-red-600 mt-1 font-medium";
+            showMessage("Please enable GPS", "error");
+            setButtonsState(false);
+        }
+
+        function setButtonsState(enabled) {
+            btnIn.disabled = !enabled;
+            btnOut.disabled = !enabled;
+            if(enabled) {
+                btnIn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnOut.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btnIn.classList.add('opacity-50', 'cursor-not-allowed');
+                btnOut.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // --- STREAMING_CHUNK:Implementing attendance submission logic... ---
+        function submitAttendance(type) {
+            if (!currentLocation) return getLocation();
+
+            const btn = type === 'IN' ? btnIn : btnOut;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loader"></span> Saving...';
+            setButtonsState(false);
+
+            const now = new Date();
+            
+            // Format strictly as DD-MM-YYYY
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const dateStr = `${day}-${month}-${year}`;
+            
+            const timeStr = now.toLocaleTimeString('en-US', { hour12: false });
+
+            const payload = {
+                timestamp: now.toISOString(),
+                date: dateStr,
+                time: timeStr,
+                type: type,
+                name: userData.name,
+                designation: userData.designation,
+                mobile: userData.mobile,
+                latitude: currentLocation.lat,
+                longitude: currentLocation.lng
+            };
+
+            if (GOOGLE_SCRIPT_URL.includes("YOUR_SCRIPT_ID")) {
+                setTimeout(() => handleSuccess(type), 1500); // Demo mode
+                return;
+            }
+
+            const formData = new URLSearchParams();
+            for (const key in payload) {
+                formData.append(key, payload[key]);
+            }
+
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData.toString()
+            })
+            .then(() => handleSuccess(type))
+            .catch(error => {
+                showMessage("Submission failed. Check internet.", "error");
+                btn.innerHTML = originalText;
+                setButtonsState(true);
+            });
+        }
+
+        function handleSuccess(type) {
+            // Replace full screen with success message so they cannot double click
+            document.body.innerHTML = `
+            <div class="h-screen w-full flex flex-col items-center justify-center bg-gray-100 p-6 text-center fade-in">
+                <i class="fas fa-check-circle text-6xl text-green-500 mb-4 shadow-lg rounded-full"></i>
+                <h2 class="text-3xl font-bold text-gray-800 tracking-tight">Done!</h2>
+                <p class="text-gray-600 mt-2 font-medium">Your attendance (${type}) has been recorded.</p>
+                <div class="mt-8 bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-xs">
+                    <p class="text-gray-500 text-sm">You may safely close this app.</p>
+                </div>
+                <button onclick="location.reload()" class="mt-8 px-6 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-semibold rounded-xl transition-colors">
+                    Make another entry
+                </button>
+            </div>`;
+        }
+    </script>
+</body>
+</html>
+            
+ 
