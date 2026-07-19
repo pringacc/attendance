@@ -99,6 +99,17 @@
             min-width: 300px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         }
+
+        .instruction-step {
+            display: flex;
+            align-items: start;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: #4b5563;
+            margin-top: 0.375rem;
+            border-left: 2px solid #ddd6fe;
+            padding-left: 0.5rem;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4">
@@ -128,7 +139,7 @@
                 <label for="regName" class="label-text">Full Name</label>
                 <select id="regName" required class="input-field cursor-pointer">
                     <option value="" disabled selected>Select your name</option>
-                     <option value="Dr. Hasmukh Patel">Dr. Hasmukh Patel</option>
+                    <option value="Dr. Hasmukh Patel">Dr. Hasmukh Patel</option>
                     <option value="Dr. Anand Acharya">Dr. Anand Acharya</option>
                     <option value="Dr. Suresh Sudiya">Dr. Suresh Sudiya</option>
                     <option value="Dr. G. Z. Chavda">Dr. G. Z. Chavda</option>
@@ -196,7 +207,6 @@
                 <i class="fas fa-cog"></i>
             </button>
             
-            <!-- Replace the src URL below with a direct link to your actual college logo -->
             <img src="https://gacbayad.edu.in/asset/css/images/icon/logo_2026.png" alt="College Logo" class="w-20 h-20 mb-3 rounded-full border-2 border-white shadow-sm object-cover bg-white">
             
             <h1 class="text-2xl font-bold">Staff Attendance</h1>  
@@ -220,27 +230,81 @@
                 </div>
             </div>
 
-            <!-- Location Status Area -->
-            <div id="locationStatusArea" class="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start">
-                <i class="fas fa-map-marker-alt text-blue-500 mt-1 mr-3"></i>
-                <div class="flex-1">
-                    <p class="text-sm font-medium text-blue-800">Location Status</p>
-                    <p id="locationText" class="text-xs text-blue-600 mt-1">Waiting for location permission...</p>
+            <div id="locationStatusArea" class="bg-blue-50 p-4 rounded-xl border border-blue-100 flex flex-col space-y-2">
+                <div class="flex items-start">
+                    <i id="locationIcon" class="fas fa-map-marker-alt text-blue-500 mt-1 mr-3 text-lg"></i>
+                    <div class="flex-1">
+                        <p class="text-sm font-semibold text-blue-900">Location Status</p>
+                        <p id="locationText" class="text-xs text-blue-700 mt-1">Waiting for location permission...</p>
+                    </div>
+                    <button type="button" onclick="getLocation()" class="text-blue-600 hover:text-blue-800 p-1.5 focus:outline-none transition-transform active:scale-95" title="Retry GPS">
+                        <i class="fas fa-sync-alt text-sm"></i>
+                    </button>
                 </div>
-                <button type="button" onclick="getLocation()" class="text-blue-600 hover:text-blue-800 p-1 focus:outline-none">
-                    <i class="fas fa-sync-alt"></i>
-                </button>
+                
+                <!-- Explicit Chrome instruction guides if location is blocked -->
+                <div id="locationInstructions" class="hidden border-t border-indigo-200 pt-3 mt-2">
+                    <p class="text-xs font-bold text-indigo-900 mb-2 flex items-center">
+                        <i class="fas fa-tools mr-1.5"></i> How to enable location on mobile:
+                    </p>
+                    <div class="instruction-step">
+                        <span class="font-bold text-indigo-600">1.</span>
+                        <span>Tap the <strong>lock icon / settings bar</strong> (<i class="fas fa-sliders-h text-[10px]"></i>) at the left of your address bar.</span>
+                    </div>
+                    <div class="instruction-step">
+                        <span class="font-bold text-indigo-600">2.</span>
+                        <span>Open <strong>Permissions</strong> / <strong>Site Settings</strong>.</span>
+                    </div>
+                    <div class="instruction-step">
+                        <span class="font-bold text-indigo-600">3.</span>
+                        <span>Change <strong>Location</strong> setting to <strong>Allow</strong>.</span>
+                    </div>
+                    <div class="instruction-step">
+                        <span class="font-bold text-indigo-600">4.</span>
+                        <span>Ensure Android Location/GPS is ON and tap the refresh icon (<i class="fas fa-sync-alt text-[9px]"></i>) above.</span>
+                    </div>
+                </div>
             </div>
             
             <div class="flex space-x-3 pt-2">
-                <button type="button" id="btnIn" onclick="submitAttendance('IN')" disabled class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition-colors duration-200 opacity-50 cursor-not-allowed flex justify-center items-center text-sm">
+                <button type="button" id="btnIn" onclick="submitAttendance('IN')" disabled class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition-all duration-200 opacity-50 cursor-not-allowed flex justify-center items-center text-sm">
                     <i class="fas fa-sign-in-alt mr-2"></i> Mark IN
                 </button>
-                <button type="button" id="btnOut" onclick="submitAttendance('OUT')" disabled class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition-colors duration-200 opacity-50 cursor-not-allowed flex justify-center items-center text-sm">
+                <button type="button" id="btnOut" onclick="submitAttendance('OUT')" disabled class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition-all duration-200 opacity-50 cursor-not-allowed flex justify-center items-center text-sm">
                     <i class="fas fa-sign-out-alt mr-2"></i> Mark OUT
                 </button>
             </div>
         </form>
+
+        <div class="border-t border-gray-200 bg-gray-50">
+            <button onclick="toggleDebugPanel()" class="w-full text-left px-6 py-3 text-xs font-semibold text-gray-500 flex justify-between items-center hover:bg-gray-100 transition-colors">
+                <span><i class="fas fa-bug mr-1"></i> ADMIN & DIAGNOSTICS</span>
+                <i id="debugChevron" class="fas fa-chevron-down"></i>
+            </button>
+            <div id="debugPanel" class="hidden p-6 border-t border-gray-200 space-y-3 bg-white text-xs text-gray-600">
+                <p class="font-semibold text-gray-700">Use these coordinates to configure your geo-fence in the code:</p>
+                <div class="grid grid-cols-2 gap-2 bg-gray-50 p-2 rounded border border-gray-200 font-mono">
+                    <div>Your Lat: <span id="debugLat" class="font-bold text-gray-900">Searching...</span></div>
+                    <div>Your Lng: <span id="debugLng" class="font-bold text-gray-900">Searching...</span></div>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <span>GPS Signal Accuracy:</span>
+                    <span id="debugAccuracy" class="font-mono font-bold text-gray-800">--</span>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                    <span>Target Campus:</span>
+                    <span id="debugTarget" class="font-mono text-gray-800">--</span>
+                </div>
+                <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                    <span class="font-semibold text-indigo-700">Bypass Geofencing (For Testing):</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="bypassGeofence" onchange="toggleBypass()" class="sr-only peer">
+                        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </label>
+                </div>
+                <p class="text-[10px] text-gray-400">Turning bypass ON enables you to submit attendance test entries from any location.</p>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -252,7 +316,7 @@
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwB9UcQDYe80R_hnifW_UsHOzkMrJTlTkqyt_ZzOicyDcza3KttSzgf4XgKNkzTpGEX2Q/exec"; 
         
         // 2. Geo-Fencing Configuration
-        const ENABLE_GEOFENCING = true;  // Set to false to allow marking attendance from anywhere
+        let ENABLE_GEOFENCING = true;  
         const CAMPUS_LAT = 23.2484261;    // Real college center Latitude
         const CAMPUS_LNG = 73.2229321;    // Real college center Longitude
         const ALLOWED_RADIUS = 150;      // Allowed distance in meters from the center
@@ -262,6 +326,7 @@
         let userData = {};
         let currentLocation = null;
         let clockInterval;
+        let geofenceBypassed = false;
 
         const regScreen = document.getElementById('registrationScreen');
         const attScreen = document.getElementById('attendanceScreen');
@@ -290,18 +355,15 @@
             };
             const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
             document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
-
-            // Note: Service Worker registration using Blob URLs is blocked by modern browsers.
-            // If hosting on a real server, create a separate 'sw.js' file instead.
         }
 
         window.onload = () => {
             setupPWA();
             checkRegistration();
             startClock();
+            document.getElementById('debugTarget').innerText = `${CAMPUS_LAT.toFixed(6)}, ${CAMPUS_LNG.toFixed(6)}`;
         };
 
-        // --- STREAMING_CHUNK:Implementing UI helper functions... ---
         function showMessage(text, type = 'info') {
             const msgBox = document.getElementById('messageBox');
             const msgIcon = document.getElementById('msgIcon');
@@ -345,7 +407,23 @@
             clockInterval = setInterval(updateTime, 1000);
         }
 
-        // --- STREAMING_CHUNK:Implementing registration flow... ---
+        function toggleDebugPanel() {
+            const panel = document.getElementById('debugPanel');
+            const chevron = document.getElementById('debugChevron');
+            panel.classList.toggle('hidden');
+            chevron.classList.toggle('fa-chevron-down');
+            chevron.classList.toggle('fa-chevron-up');
+        }
+
+        function toggleBypass() {
+            geofenceBypassed = document.getElementById('bypassGeofence').checked;
+            showMessage(geofenceBypassed ? "Geofencing bypassed for testing" : "Geofencing active", "info");
+            if (currentLocation) {
+                evaluatePosition(currentLocation.lat, currentLocation.lng, currentLocation.accuracy);
+            }
+        }
+
+        // --- STREAMING_CHUNK:Implementing App State / Registration checks... ---
         function checkRegistration() {
             const storedData = localStorage.getItem('staffDetails');
             if (storedData) {
@@ -390,29 +468,62 @@
         }
 
         function resetApp() {
-            localStorage.removeItem('staffDetails');
-            showMessage("App has been reset.", "info");
-            checkRegistration();
+            const confirmReset = window.confirm ? confirm("Are you sure you want to reset registration?") : true;
+            if (confirmReset) {
+                localStorage.removeItem('staffDetails');
+                showMessage("Registration cleared.", "info");
+                checkRegistration();
+            }
         }
 
-        // --- STREAMING_CHUNK:Implementing Geolocation and Geofencing... ---
+        // --- STREAMING_CHUNK:Implementing Dual-Phase Position Hardware Lock... ---
         function getLocation() {
-            locationText.innerHTML = '<span class="loader w-3 h-3 border-2 mr-1"></span> Fetching GPS...';
-            locationText.className = "text-xs text-blue-600 mt-1 flex items-center";
+            const locationIcon = document.getElementById('locationIcon');
+            const instructions = document.getElementById('locationInstructions');
+
+            // Reset UI states
+            instructions.classList.add('hidden');
+            locationIcon.className = "fas fa-spinner fa-spin text-blue-500 mt-1 mr-3 text-lg";
+            locationText.innerHTML = 'Connecting to mobile GPS...';
+            locationText.className = "text-xs text-blue-700 mt-1 font-medium";
             setButtonsState(false);
 
             if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(positionSuccess, positionError, {
-                    enableHighAccuracy: true, timeout: 10000, maximumAge: 0
-                });
+                // Phase 1: High-Precision Satellite Request
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        positionSuccess(pos, "High-Accuracy GPS");
+                    },
+                    (err) => {
+                        console.warn("Satellite signal timed out. Attempting Cellular/Wi-Fi positioning (Phase 2)...");
+                        // Phase 2: Instant cellular/Wi-Fi positioning fallback
+                        navigator.geolocation.getCurrentPosition(
+                            (pos) => {
+                                positionSuccess(pos, "Standard Accuracy");
+                            },
+                            positionError,
+                            {
+                                enableHighAccuracy: false,
+                                timeout: 15000,
+                                maximumAge: 60000
+                            }
+                        );
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 5000,
+                        maximumAge: 0
+                    }
+                );
             } else {
-                locationText.innerText = "Geolocation not supported.";
-                locationText.className = "text-xs text-red-600 mt-1";
+                locationIcon.className = "fas fa-times-circle text-red-500 mt-1 mr-3 text-lg";
+                locationText.innerText = "GPS features are not supported on this browser version.";
+                locationText.className = "text-xs text-red-600 mt-1 font-medium";
             }
         }
 
         function calculateDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371e3;
+            const R = 6371e3; // Earth radius in meters
             const φ1 = lat1 * Math.PI/180;
             const φ2 = lat2 * Math.PI/180;
             const Δφ = (lat2-lat1) * Math.PI/180;
@@ -421,34 +532,78 @@
             return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
         }
 
-        function positionSuccess(position) {
+        function positionSuccess(position, methodUsed) {
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
-            currentLocation = { lat, lng };
-            
+            const accuracy = position.coords.accuracy;
+            currentLocation = { lat, lng, accuracy };
+
+            // Update debug statistics panel
+            document.getElementById('debugLat').innerText = lat.toFixed(6);
+            document.getElementById('debugLng').innerText = lng.toFixed(6);
+            document.getElementById('debugAccuracy').innerText = `±${Math.round(accuracy)}m (${methodUsed})`;
+
+            evaluatePosition(lat, lng, accuracy);
+        }
+
+        // --- STREAMING_CHUNK:Evaluating boundaries and Geofence limits... ---
+        function evaluatePosition(lat, lng, accuracy) {
+            const locationIcon = document.getElementById('locationIcon');
+            const distance = calculateDistance(lat, lng, CAMPUS_LAT, CAMPUS_LNG);
+
+            if (geofenceBypassed) {
+                locationIcon.className = "fas fa-check-circle text-green-500 mt-1 mr-3 text-lg";
+                locationText.innerHTML = `Bypass Mode Active.<br><span class="text-green-600 font-bold">Ready to Check-In</span>`;
+                locationText.className = "text-xs text-green-700 mt-1";
+                setButtonsState(true);
+                return;
+            }
+
             if (ENABLE_GEOFENCING) {
-                const distance = calculateDistance(lat, lng, CAMPUS_LAT, CAMPUS_LNG);
                 if (distance <= ALLOWED_RADIUS) {
-                    locationText.innerHTML = `Inside campus bounds (${Math.round(distance)}m).<br><span class="text-green-600 font-bold"><i class="fas fa-check-circle mr-1"></i> Ready to Check-In</span>`;
+                    locationIcon.className = "fas fa-check-circle text-green-500 mt-1 mr-3 text-lg";
+                    locationText.innerHTML = `Inside campus boundaries (${Math.round(distance)}m from center).<br><span class="text-green-600 font-bold">Ready to Check-In</span>`;
                     locationText.className = "text-xs text-green-700 mt-1";
                     setButtonsState(true);
                 } else {
-                    locationText.innerHTML = `<i class="fas fa-exclamation-triangle mr-1"></i> ${Math.round(distance)}m away from campus.<br><span class="text-gray-600 text-[10px]">Must be within ${ALLOWED_RADIUS}m to mark attendance.</span>`;
-                    locationText.className = "text-xs text-red-600 mt-1 font-medium";
+                    locationIcon.className = "fas fa-exclamation-triangle text-amber-500 mt-1 mr-3 text-lg";
+                    locationText.innerHTML = `You are ${Math.round(distance)}m away from campus.<br><span class="text-red-600 font-bold text-[11px]">Must be within ${ALLOWED_RADIUS}m to mark attendance.</span>`;
+                    locationText.className = "text-xs text-amber-700 mt-1 font-medium";
                     setButtonsState(false);
                 }
             } else {
-                locationText.innerHTML = `Location acquired.<br><span class="text-green-600 font-bold"><i class="fas fa-check-circle mr-1"></i> Ready to Check-In</span>`;
+                locationIcon.className = "fas fa-check-circle text-green-500 mt-1 mr-3 text-lg";
+                locationText.innerHTML = `Location verified.<br><span class="text-green-600 font-bold">Ready to Check-In</span>`;
                 locationText.className = "text-xs text-green-700 mt-1";
                 setButtonsState(true);
             }
         }
 
         function positionError(error) {
-            locationText.innerText = "Location access denied or unavailable.";
-            locationText.className = "text-xs text-red-600 mt-1 font-medium";
-            showMessage("Please enable GPS", "error");
+            const locationIcon = document.getElementById('locationIcon');
+            const instructions = document.getElementById('locationInstructions');
+            
+            locationIcon.className = "fas fa-ban text-red-500 mt-1 mr-3 text-lg";
             setButtonsState(false);
+
+            let errorMsg = "Unable to retrieve physical coordinates.";
+            
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMsg = "Location permissions are currently blocked.";
+                    instructions.classList.remove('hidden'); // Automatically unfold step-by-step Chrome troubleshooting rules
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    errorMsg = "Your device GPS is switched off or lacks satellite locks.";
+                    break;
+                case error.TIMEOUT:
+                    errorMsg = "GPS hardware response timed out. Try outdoor retry.";
+                    break;
+            }
+
+            locationText.innerHTML = `<span class="font-bold text-red-600">${errorMsg}</span><br><span class="text-gray-500 text-[10px]">Tap the refresh icon to re-initialize sensors.</span>`;
+            locationText.className = "text-xs text-gray-700 mt-1";
+            showMessage(errorMsg, "error");
         }
 
         function setButtonsState(enabled) {
@@ -463,7 +618,7 @@
             }
         }
 
-        // --- STREAMING_CHUNK:Implementing attendance submission logic... ---
+        // --- STREAMING_CHUNK:Implementing final submission payload & API Dispatch... ---
         function submitAttendance(type) {
             if (!currentLocation) return getLocation();
 
@@ -494,11 +649,6 @@
                 longitude: currentLocation.lng
             };
 
-            if (GOOGLE_SCRIPT_URL.includes("YOUR_SCRIPT_ID")) {
-                setTimeout(() => handleSuccess(type), 1500); // Demo mode
-                return;
-            }
-
             const formData = new URLSearchParams();
             for (const key in payload) {
                 formData.append(key, payload[key]);
@@ -512,23 +662,23 @@
             })
             .then(() => handleSuccess(type))
             .catch(error => {
-                showMessage("Submission failed. Check internet.", "error");
+                console.error(error);
+                showMessage("Submission failed. Ensure connection is active.", "error");
                 btn.innerHTML = originalText;
                 setButtonsState(true);
             });
         }
 
         function handleSuccess(type) {
-            // Replace full screen with success message so they cannot double click
             document.body.innerHTML = `
-            <div class="h-screen w-full flex flex-col items-center justify-center bg-gray-100 p-6 text-center fade-in">
+            <div class="min-h-screen w-full flex flex-col items-center justify-center bg-gray-100 p-6 text-center fade-in">
                 <i class="fas fa-check-circle text-6xl text-green-500 mb-4 shadow-lg rounded-full"></i>
                 <h2 class="text-3xl font-bold text-gray-800 tracking-tight">Done!</h2>
                 <p class="text-gray-600 mt-2 font-medium">Your attendance (${type}) has been recorded.</p>
                 <div class="mt-8 bg-white p-4 rounded-xl shadow-sm border border-gray-200 w-full max-w-xs">
-                    <p class="text-gray-500 text-sm">You may safely close this app.</p>
+                    <p class="text-gray-500 text-sm">You may safely exit or close this application.</p>
                 </div>
-                <button onclick="location.reload()" class="mt-8 px-6 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-semibold rounded-xl transition-colors">
+                <button onclick="location.reload()" class="mt-8 px-6 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-semibold rounded-xl transition-all duration-200">
                     Make another entry
                 </button>
             </div>`;
@@ -536,5 +686,3 @@
     </script>
 </body>
 </html>
-            
- 
