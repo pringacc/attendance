@@ -112,7 +112,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4">
+<body class="min-h-screen flex flex-col items-center justify-center p-4 pb-20">
 
     <!-- Custom Message Box -->
     <div id="messageBox" class="rounded-lg p-4 flex items-center justify-between">
@@ -123,6 +123,79 @@
         <button onclick="hideMessage()" class="ml-4 text-gray-500 hover:text-gray-700 focus:outline-none">
             <i class="fas fa-times"></i>
         </button>
+    </div>
+
+    <!-- Sticky PWA Install Banner -->
+    <div id="pwaInstallBanner" class="fixed bottom-4 left-4 right-4 max-w-md mx-auto bg-indigo-900 text-white p-3.5 rounded-2xl shadow-2xl flex items-center justify-between border border-indigo-500/30 backdrop-blur-md z-40 transition-all duration-300 transform translate-y-0">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center flex-shrink-0 shadow">
+                <img src="https://gacbayad.edu.in/asset/css/images/icon/logo_2026.png" alt="App Icon" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <h4 class="text-sm font-bold leading-tight">Install Staff App</h4>
+                <p class="text-[11px] text-indigo-200">Quick access from your home screen</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button id="btnPwaInstall" onclick="handleInstallClick()" class="bg-indigo-500 hover:bg-indigo-600 active:scale-95 text-white font-semibold text-xs py-2 px-3.5 rounded-xl shadow transition-all flex items-center">
+                <i class="fas fa-download mr-1.5 text-xs"></i> Install
+            </button>
+            <button onclick="dismissInstallBanner()" class="text-indigo-300 hover:text-white p-1.5 focus:outline-none" title="Dismiss">
+                <i class="fas fa-times text-sm"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Manual Installation Instructions Modal (For iOS / Browsers without native prompt) -->
+    <div id="installGuideModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in relative">
+            <button onclick="closeInstallGuide()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-lg"></i>
+            </button>
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-2 text-xl">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900">Install Attendance App</h3>
+                <p class="text-xs text-gray-500 mt-1">Follow these simple steps to add the application to your home screen:</p>
+            </div>
+
+            <!-- iOS Instructions -->
+            <div id="iosGuide" class="space-y-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200 text-xs text-gray-700">
+                <div class="flex items-start gap-2">
+                    <span class="font-bold text-indigo-600 bg-indigo-100 rounded-full w-5 h-5 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">1</span>
+                    <p>Tap the <strong>Share</strong> button <i class="fas fa-share-square text-indigo-600 text-sm"></i> in Safari bottom bar.</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="font-bold text-indigo-600 bg-indigo-100 rounded-full w-5 h-5 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">2</span>
+                    <p>Scroll down the menu and tap <strong>Add to Home Screen</strong> <i class="far fa-plus-square text-indigo-600 text-sm"></i>.</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="font-bold text-indigo-600 bg-indigo-100 rounded-full w-5 h-5 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">3</span>
+                    <p>Tap <strong>Add</strong> at the top right to complete installation.</p>
+                </div>
+            </div>
+
+            <!-- Generic Chrome / Desktop Instructions -->
+            <div id="androidGuide" class="space-y-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200 text-xs text-gray-700 hidden">
+                <div class="flex items-start gap-2">
+                    <span class="font-bold text-indigo-600 bg-indigo-100 rounded-full w-5 h-5 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">1</span>
+                    <p>Tap the browser menu <i class="fas fa-ellipsis-v text-indigo-600 text-sm"></i> at the top right.</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="font-bold text-indigo-600 bg-indigo-100 rounded-full w-5 h-5 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">2</span>
+                    <p>Select <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+                </div>
+                <div class="flex items-start gap-2">
+                    <span class="font-bold text-indigo-600 bg-indigo-100 rounded-full w-5 h-5 flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5">3</span>
+                    <p>Follow the on-screen prompt to finish installing.</p>
+                </div>
+            </div>
+
+            <button onclick="closeInstallGuide()" class="w-full mt-5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-xs transition-colors">
+                Got it
+            </button>
+        </div>
     </div>
 
     <!-- Screen 1: Registration Form -->
@@ -327,6 +400,7 @@
         let currentLocation = null;
         let clockInterval;
         let geofenceBypassed = false;
+        let deferredPrompt = null;
 
         const regScreen = document.getElementById('registrationScreen');
         const attScreen = document.getElementById('attendanceScreen');
@@ -334,46 +408,120 @@
         const btnIn = document.getElementById('btnIn');
         const btnOut = document.getElementById('btnOut');
 
-        // Setup PWA Manifest dynamically to keep it in a single file
+        // --- STREAMING_CHUNK:Implementing PWA Manifest, Install Handling & Service Worker... ---
         function setupPWA() {
             const manifest = {
                 "name": "Staff Attendance Portal",
                 "short_name": "Attendance",
-                "start_url": ".",
+                "start_url": "./",
                 "display": "standalone",
                 "background_color": "#f3f4f6",
                 "theme_color": "#4f46e5",
                 "icons": [{
-                    // Option A: Direct link to your college logo (192px recommendation)
                     "src": "https://gacbayad.edu.in/asset/css/images/icon/logo_2026.png",
                     "sizes": "192x192",
-                    "type": "image/png"
+                    "type": "image/png",
+                    "purpose": "any maskable"
                 }, {
-                    // Option A: Direct link to your college logo (512px recommendation)
                     "src": "https://gacbayad.edu.in/asset/css/images/icon/logo_2026.png",
                     "sizes": "512x512",
-                    "type": "image/png"
+                    "type": "image/png",
+                    "purpose": "any maskable"
                 }]
-                
-                /* 
-                // OR USE OPTION B (If you upload physical files "icon-192.png" and "icon-512.png" to GitHub):
-                "icons": [{
-                    "src": "icon-192.png",
-                    "sizes": "192x192",
-                    "type": "image/png"
-                }, {
-                    "src": "icon-512.png",
-                    "sizes": "512x512",
-                    "type": "image/png"
-                }]
-                */
             };
             const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
             document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+
+            // Register dummy Service Worker to satisfy PWA criteria on supporting browsers
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {
+                    // Ignored if file sw.js isn't physically created yet
+                });
+            }
+        }
+
+        // Check if app is running in Standalone (Installed PWA) Mode
+        function isRunningStandalone() {
+            return (window.matchMedia('(display-mode: standalone)').matches) || 
+                   (window.navigator.standalone === true) || 
+                   document.referrer.includes('android-app://');
+        }
+
+        // Capture Chrome/Android Native Install Prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (!isRunningStandalone()) {
+                showInstallBanner();
+            }
+        });
+
+        // Hide install prompt when app is successfully installed
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            dismissInstallBanner();
+            showMessage("App installed successfully!", "success");
+        });
+
+        function showInstallBanner() {
+            if (isRunningStandalone()) return;
+            const banner = document.getElementById('pwaInstallBanner');
+            if (banner) {
+                banner.classList.remove('hidden');
+                banner.classList.remove('translate-y-20');
+            }
+        }
+
+        function dismissInstallBanner() {
+            const banner = document.getElementById('pwaInstallBanner');
+            if (banner) {
+                banner.classList.add('translate-y-20');
+                setTimeout(() => banner.classList.add('hidden'), 300);
+            }
+        }
+
+        function handleInstallClick() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        dismissInstallBanner();
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                // Show platform specific guide modal if native prompt isn't triggered
+                showInstallGuide();
+            }
+        }
+
+        function showInstallGuide() {
+            const modal = document.getElementById('installGuideModal');
+            const iosGuide = document.getElementById('iosGuide');
+            const androidGuide = document.getElementById('androidGuide');
+
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            
+            if (isIOS) {
+                iosGuide.classList.remove('hidden');
+                androidGuide.classList.add('hidden');
+            } else {
+                androidGuide.classList.remove('hidden');
+                iosGuide.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeInstallGuide() {
+            document.getElementById('installGuideModal').classList.add('hidden');
         }
 
         window.onload = () => {
             setupPWA();
+            if (isRunningStandalone()) {
+                dismissInstallBanner();
+            }
             checkRegistration();
             startClock();
             document.getElementById('debugTarget').innerText = `${CAMPUS_LAT.toFixed(6)}, ${CAMPUS_LNG.toFixed(6)}`;
